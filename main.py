@@ -4,9 +4,9 @@ import os
 import re
 
 ENTRY = (
-    "1 star ★☆☆☆☆: smoke detector called my burnt chicken 'boldly cremated,' "
-    "screamed through dinner, and rated the chef waving a towel as "
-    "'aggressive seasoning.'"
+    "1 star ★☆☆☆☆: As the smoke detector, I screamed over burnt chicken "
+    "while the chef waved a towel at me, calling cremation 'aggressive "
+    "seasoning.' Never beeping again."
 )
 
 
@@ -20,23 +20,34 @@ def self_check(entry: str) -> None:
     assert 12 <= len(words) <= 32, f"word count out of range: {len(words)}"
     lowered = entry.lower()
     # Explicit rating: both a numeric star rating and a five glyph star row.
-    assert re.search(r"\b[1-5]\s*stars?\b", lowered), "missing explicit star rating"
+    rating = re.search(r"\b([1-5])\s*stars?\b", lowered)
+    assert rating, "missing explicit star rating"
     assert entry.count("★") + entry.count("☆") == 5, "star row must total five glyphs"
-    # The reviewer and the crime scene must both be named, not either or.
-    assert "smoke detector" in lowered or "smoke alarm" in lowered, (
-        "entry must name the smoke detector or smoke alarm"
+    # The glyph row must agree with the numeric rating, not just look pretty.
+    assert entry.count("★") == int(rating.group(1)), (
+        "filled stars must match the numeric rating"
     )
-    assert "burnt" in lowered, "entry must name the burnt food"
-    assert any(food in lowered for food in ("chicken", "toast", "dinner", "lasagna")), (
-        "entry must name a recognisable dinner"
+    # The reviewer speaks in first person: the detector itself is judging,
+    # not a bystander reporting what the detector did.
+    assert "as the smoke detector, i " in lowered, (
+        "entry must be voiced by the smoke detector in first person"
     )
+    # Burnt must modify the dish directly, and the chef who caused the
+    # scene must be on stage for the towel gag to make sense.
+    assert "burnt chicken" in lowered, "entry must name the burnt dish directly"
+    assert "chef" in lowered, "entry must name the chef responsible"
     # Punchline machinery: a quoted critic verdict plus a relatable kitchen
     # panic detail, so the laugh lands instead of trailing off.
     assert entry.count("'") >= 2, "entry needs a quoted critic verdict"
-    assert any(
-        beat in lowered
-        for beat in ("towel", "seasoning", "cremated", "screamed", "extinguisher")
-    ), "entry needs a vivid punchline beat"
+    # Both halves of the gag must survive edits: the panicked towel wave and
+    # the pretentious critic spin put on it, plus the detector sign off.
+    assert "towel" in lowered and "seasoning" in lowered, (
+        "entry needs both the towel panic and the seasoning verdict"
+    )
+    assert "screamed" in lowered, "detector must react audibly to the smoke"
+    assert lowered.endswith("never beeping again."), (
+        "entry must close on the detector refusing to return"
+    )
     assert entry[-1] in ".!?'\"", "entry must end with closing punctuation"
 
 
